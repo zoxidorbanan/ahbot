@@ -14,7 +14,7 @@ import java.util.Locale;
 class MenuScreen extends Screen {
     private final AhBot bot;
     private int page;
-    private String itemText = "", priceText = "", message = "";
+    private String itemText = "", message = "";
 
     MenuScreen(AhBot bot) {
         super(Component.literal("AH Bot"));
@@ -24,19 +24,13 @@ class MenuScreen extends Screen {
     @Override
     protected void init() {
         int left = width / 2 - 155;
-        label(left, 10, "Предмет (minecraft:elytra или часть названия) и цена продажи за 1 шт");
+        label(left, 10, "Предмет: minecraft:elytra или часть названия (цену бот берёт с рынка)");
 
-        EditBox item = new EditBox(font, left, 24, 180, 20, Component.literal("Предмет"));
+        EditBox item = new EditBox(font, left, 24, 254, 20, Component.literal("Предмет"));
         item.setMaxLength(100);
         item.setValue(itemText);
         item.setResponder(v -> itemText = v);
         addRenderableWidget(item);
-
-        EditBox price = new EditBox(font, left + 184, 24, 70, 20, Component.literal("Цена"));
-        price.setMaxLength(12);
-        price.setValue(priceText);
-        price.setResponder(v -> priceText = v);
-        addRenderableWidget(price);
 
         button(left + 258, 24, 52, "+add", this::add);
         label(left, 48, message);
@@ -47,7 +41,7 @@ class MenuScreen extends Screen {
         for (int i = page * rows, y = 62; i < Math.min(count, (page + 1) * rows); i++, y += 22) {
             AhBot.Target t = bot.cfg.targets.get(i);
             String what = t.itemId.isEmpty() ? "название: " + t.nameContains : t.itemId;
-            label(left, y + 6, what + " — " + t.sellPrice);
+            label(left, y + 6, what);
             button(left + 250, y, 60, "delete", () -> {
                 bot.cfg.targets.remove(t);
                 bot.saveConfig();
@@ -63,14 +57,8 @@ class MenuScreen extends Screen {
 
     private void add() {
         String text = itemText.trim().toLowerCase(Locale.ROOT);
-        long price;
-        try {
-            price = Long.parseLong(priceText.replace(" ", ""));
-        } catch (NumberFormatException e) {
-            price = 0;
-        }
-        if (text.isEmpty() || price <= 0) {
-            message = "Заполните предмет и цену";
+        if (text.isEmpty()) {
+            message = "Введите предмет";
         } else {
             Identifier id = Identifier.tryParse(text);
             boolean isItem = id != null && BuiltInRegistries.ITEM.containsKey(id);
@@ -78,10 +66,9 @@ class MenuScreen extends Screen {
             if (!isItem && (text.contains(":") || text.contains("_"))) {
                 message = "Такого предмета нет: " + text;
             } else {
-                bot.cfg.targets.add(new AhBot.Target(isItem ? id.toString() : "", isItem ? "" : text, price));
+                bot.cfg.targets.add(new AhBot.Target(isItem ? id.toString() : "", isItem ? "" : text, 0));
                 bot.saveConfig();
                 itemText = "";
-                priceText = "";
                 message = "Добавлено";
             }
         }

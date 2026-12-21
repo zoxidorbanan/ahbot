@@ -68,7 +68,7 @@ public class AhBot implements ClientModInitializer {
 
     private final Gson gson = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     Config cfg = new Config();
-    private State state = State.OFF;
+    State state = State.OFF;
     private int wait, timeout, ahContainerId, countBefore;
     private long spent, pendingPrice;
     private Target pending;
@@ -109,6 +109,7 @@ public class AhBot implements ClientModInitializer {
                         .then(ClientCommands.literal("stop").executes(c -> { stop("остановлен"); return 1; }))
                         .then(ClientCommands.literal("dump").executes(c -> { dump(); return 1; }))));
 
+        ClientTickEvents.END_CLIENT_TICK.register(new Market(this)::tick);
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
 
         KeyMapping menuKey = KeyMappingHelper.registerKeyMapping(
@@ -157,7 +158,7 @@ public class AhBot implements ClientModInitializer {
         say("Бот: " + reason);
     }
 
-    private void say(String s) {
+    void say(String s) {
         LocalPlayer p = Minecraft.getInstance().player;
         if (p != null) p.sendSystemMessage(Component.literal("[AhBot] " + s));
     }
@@ -265,7 +266,7 @@ public class AhBot implements ClientModInitializer {
             state = State.CONFIRM;
             return;
         }
-        pause(p);
+        Pager.next(this, p);
     }
 
     private void confirm(Minecraft mc, LocalPlayer p, AbstractContainerMenu menu) {
@@ -294,7 +295,7 @@ public class AhBot implements ClientModInitializer {
         state = State.SELL_PICK;
     }
 
-    private void pause(LocalPlayer p) {
+    void pause(LocalPlayer p) {
         p.closeContainer();
         state = State.OPEN;
         timeout = 0;
@@ -305,7 +306,7 @@ public class AhBot implements ClientModInitializer {
         if (++timeout > 10) pause(p);
     }
 
-    private Target match(ItemStack stack) {
+    Target match(ItemStack stack) {
         if (stack.isEmpty()) return null;
         String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
         String name = stack.getHoverName().getString().toLowerCase(Locale.ROOT);
@@ -329,14 +330,14 @@ public class AhBot implements ClientModInitializer {
         return n;
     }
 
-    private List<String> lore(ItemStack stack) {
+    List<String> lore(ItemStack stack) {
         ItemLore lore = stack.get(DataComponents.LORE);
         List<String> out = new ArrayList<>();
         if (lore != null) for (Component c : lore.lines()) out.add(c.getString().replaceAll("§.", ""));
         return out;
     }
 
-    private long price(ItemStack stack) {
+    long price(ItemStack stack) {
         Pattern pattern = Pattern.compile(cfg.priceRegex);
         for (String line : lore(stack)) {
             Matcher m = pattern.matcher(line);
