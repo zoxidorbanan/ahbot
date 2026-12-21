@@ -14,7 +14,7 @@ import java.util.Map;
 
 /** Цена продажи по рынку: медиана 5 самых дешёвых лотов минус 3%. */
 final class Market {
-    private static final long TTL = 1_800_000;
+    private static final long TTL = 60_000;
 
     private final AhBot bot;
     private final Map<String, Map<String, long[]>> seen = new HashMap<>();

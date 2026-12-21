@@ -215,7 +215,7 @@ public class AhBot implements ClientModInitializer {
             case SELL_SEND -> {
                 ItemStack hand = p.getInventory().getItem(p.getInventory().getSelectedSlot());
                 Target t = match(hand);
-                if (t != null) {
+                if (t != null && t.sellPrice > 0) {
                     long price = t.sellPrice * hand.getCount();
                     p.connection.sendCommand(String.format(Locale.ROOT, cfg.sellCommand, price));
                     say("Выставляю за " + price);
