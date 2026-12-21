@@ -1,5 +1,7 @@
 name: build
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -12,3 +14,9 @@ jobs:
       - run: gradle build --no-daemon
       - uses: actions/upload-artifact@v4
         with: { name: ahbot-jar, path: build/libs/*.jar }
+      - name: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -f build/libs/*-sources.jar
+          gh release create "v${{ github.run_number }}" build/libs/*.jar --title "AH Bot ${{ github.run_number }}" --notes "Minecraft 26.3, Fabric"
