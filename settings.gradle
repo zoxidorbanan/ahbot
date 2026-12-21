@@ -5,4 +5,4 @@ pluginManagement {
         mavenCentral()
     }
 }
-rootProject.name = 'ahbot'
+rootProject.name = 'ahhelper'

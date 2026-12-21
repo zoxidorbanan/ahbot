@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "ahhelper.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["SlotMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

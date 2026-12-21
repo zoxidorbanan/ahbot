@@ -1,9 +1,10 @@
 {
   "schemaVersion": 1,
-  "id": "ahbot",
+  "id": "ahhelper",
   "version": "1.0.0",
-  "name": "AH Bot",
+  "name": "AH Helper",
   "environment": "client",
-  "entrypoints": { "client": ["ahbot.AhBot"] },
+  "entrypoints": { "client": ["ahhelper.AhHelper"] },
+  "mixins": ["ahhelper.mixins.json"],
   "depends": { "fabricloader": ">=0.19.5", "minecraft": "~26.3-", "java": ">=25", "fabric-api": "*" }
 }
