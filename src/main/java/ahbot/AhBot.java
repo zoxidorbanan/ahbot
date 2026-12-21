@@ -2,6 +2,9 @@ package ahbot;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.minecraft.client.KeyMapping;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
@@ -64,13 +67,23 @@ public class AhBot implements ClientModInitializer {
     enum State { OFF, OPEN, SCAN, CONFIRM, RESULT, SELL_PICK, SELL_SEND, DUMP }
 
     private final Gson gson = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
-    private Config cfg = new Config();
+    Config cfg = new Config();
     private State state = State.OFF;
     private int wait, timeout, ahContainerId, countBefore;
     private long spent, pendingPrice;
     private Target pending;
 
     private Path configPath() { return FabricLoader.getInstance().getConfigDir().resolve("ahbot.json"); }
+
+    boolean saveConfig() {
+        try {
+            Files.writeString(configPath(), gson.toJson(cfg));
+            return true;
+        } catch (IOException e) {
+            say("Не удалось сохранить настройки: " + e.getMessage());
+            return false;
+        }
+    }
 
     private boolean loadConfig() {
         try {
@@ -97,6 +110,16 @@ public class AhBot implements ClientModInitializer {
                         .then(ClientCommands.literal("dump").executes(c -> { dump(); return 1; }))));
 
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+
+        KeyMapping menuKey = KeyMappingHelper.registerKeyMapping(
+                new KeyMapping("key.ahbot.menu", InputConstants.KEY_K, KeyMapping.Category.MISC));
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            while (menuKey.consumeClick()) {
+                if (mc.gui.screen() != null || !loadConfig()) continue;
+                if (state != State.OFF) stop("остановлен на время настройки");
+                mc.gui.setScreen(new MenuScreen(this));
+            }
+        });
 
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (state == State.OFF || overlay) return;

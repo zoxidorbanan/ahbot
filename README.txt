@@ -10,6 +10,8 @@ AH Bot, Fabric, Minecraft 26.3
 УСТАНОВКА
 Положите jar (без -sources) и Fabric API для 26.3 в папку mods.
 
+МЕНЮ: клавиша K (меняется в настройках управления). +add / delete.
+
 КОМАНДЫ
 /ahbot dump   - записать содержимое /ah в config/ahbot_dump.txt
 /ahbot start  - запуск
