@@ -75,7 +75,11 @@ public class BlockHighlight implements ClientModInitializer {
                 new KeyMapping("key.blockhl.menu", InputConstants.KEY_J, KeyMapping.Category.MISC));
         KeyMapping toggle = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.blockhl.toggle", InputConstants.KEY_H, KeyMapping.Category.MISC));
+        KeyMapping freecam = KeyMappingHelper.registerKeyMapping(
+                new KeyMapping("key.blockhl.freecam", InputConstants.KEY_V, KeyMapping.Category.MISC));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            while (freecam.consumeClick()) FreeCam.toggle(mc);
+            FreeCam.tick(mc);
             while (menu.consumeClick()) {
                 if (mc.gui.screen() == null) mc.gui.setScreen(new MenuScreen(this));
             }
@@ -118,7 +122,8 @@ public class BlockHighlight implements ClientModInitializer {
         List<Found> result = new ArrayList<>();
         if (wanted.isEmpty()) return result;
 
-        BlockPos me = mc.player.blockPosition();
+        // во freecam ищем вокруг камеры
+        BlockPos me = FreeCam.active ? BlockPos.containing(FreeCam.current()) : mc.player.blockPosition();
         int r = cfg.radius;
         for (int cx = (me.getX() - r) >> 4; cx <= (me.getX() + r) >> 4; cx++) {
             for (int cz = (me.getZ() - r) >> 4; cz <= (me.getZ() + r) >> 4; cz++) {
