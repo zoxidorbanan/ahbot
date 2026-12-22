@@ -12,11 +12,6 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '9.6.0' }
       - run: gradle build --no-daemon
-      - uses: actions/upload-artifact@v4
-        with: { name: blockhighlight-jar, path: build/libs/*.jar }
-      - name: release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          rm -f build/libs/*-sources.jar
-          gh release create "highlight-blocks-${{ github.run_number }}" build/libs/*.jar --title "Block Highlight ${{ github.run_number }}" --notes "Minecraft 26.3, Fabric"
+      - run: |
+          jar=$(find ~/.gradle .gradle -name '*.jar' | grep -i minecraft | grep -v sources | while read j; do unzip -l "$j" | grep -q 'net/minecraft/client/Camera.class' && echo "$j" && break; done)
+          for c in net.minecraft.client.Camera net.minecraft.client.MouseHandler net.minecraft.client.player.KeyboardInput net.minecraft.client.player.ClientInput net.minecraft.client.player.LocalPlayer net.minecraft.world.entity.player.Input net.minecraft.client.Options; do echo "== $c"; javap -p -cp "$jar" $c | grep -E 'class|\(|keyPresses|moveVector|[Ss]mart' | grep -E -i 'class|setup|update|setPos|setRot|position|rotat|turn|scroll|tick|detached|input|move|keyPress|keyUp|keyJump|keyShift|keySprint|align|Fov|cull' ; done
