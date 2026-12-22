@@ -14,4 +14,4 @@ jobs:
       - run: gradle build --no-daemon
       - run: |
           jar=$(find ~/.gradle .gradle -name '*.jar' | grep -i minecraft | grep -v sources | while read j; do unzip -l "$j" | grep -q 'net/minecraft/client/Camera.class' && echo "$j" && break; done)
-          for c in net.minecraft.client.Camera net.minecraft.client.MouseHandler net.minecraft.client.player.KeyboardInput net.minecraft.client.player.ClientInput net.minecraft.client.player.LocalPlayer net.minecraft.world.entity.player.Input net.minecraft.client.Options; do echo "== $c"; javap -p -cp "$jar" $c | grep -E 'class|\(|keyPresses|moveVector|[Ss]mart' | grep -E -i 'class|setup|update|setPos|setRot|position|rotat|turn|scroll|tick|detached|input|move|keyPress|keyUp|keyJump|keyShift|keySprint|align|Fov|cull' ; done
+          javap -p -cp "$jar" net.minecraft.client.Camera | grep -i detached; javap -p -c -cp "$jar" net.minecraft.client.MouseHandler | grep -E "turn:|private void turnPlayer"; javap -p -cp "$jar" net.minecraft.world.entity.player.Input | grep EMPTY; echo SIGEND
