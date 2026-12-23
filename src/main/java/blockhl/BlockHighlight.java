@@ -86,11 +86,18 @@ public class BlockHighlight implements ClientModInitializer {
             while (toggle.consumeClick()) {
                 cfg.enabled = !cfg.enabled;
                 save();
-                if (mc.player != null) mc.player.sendOverlayMessage(
-                        Component.literal("Подсветка: " + (cfg.enabled ? "вкл" : "выкл")));
+                if (mc.player != null) mc.player.sendOverlayMessage(Component.literal(status(mc)));
             }
             tick(mc);
         });
+    }
+
+    /** Что сейчас с подсветкой и почему рамок может не быть. */
+    String status(Minecraft mc) {
+        if (!cfg.enabled) return "Подсветка: выкл";
+        if (mc.level == null || !mc.hasSingleplayerServer()) return "Подсветка не работает на сервере, только в одиночном мире";
+        if (cfg.blocks.isEmpty()) return "Подсветка: список пуст, нажмите J и добавьте блок";
+        return "Подсветка: вкл, найдено блоков рядом: " + scan(mc).size();
     }
 
     private void tick(Minecraft mc) {

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "blockhl",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "name": "Block Highlight",
   "environment": "client",
   "mixins": ["blockhl.mixins.json"],

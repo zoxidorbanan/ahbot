@@ -45,7 +45,7 @@ class MenuScreen extends Screen {
             mod.save();
             rebuildWidgets();
         });
-        label(left, 68, message);
+        label(left, 68, message.isEmpty() ? mod.status(minecraft) : message);
 
         List<Map.Entry<String, Integer>> list = new ArrayList<>(mod.cfg.blocks.entrySet());
         int rows = Math.max(1, (height - 112) / 22);
