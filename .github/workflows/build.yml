@@ -11,7 +11,9 @@ jobs:
         with: { distribution: temurin, java-version: '25' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '9.6.0' }
-      - run: xvfb-run -a gradle runClientGameTest --no-daemon
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers
+      - run: xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" gradle runClientGameTest --no-daemon
+        timeout-minutes: 8
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: shots, path: "build/run/clientGameTest/screenshots/*.png" }
