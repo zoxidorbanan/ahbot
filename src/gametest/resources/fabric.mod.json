@@ -1,0 +1,2 @@
+{ "schemaVersion": 1, "id": "blockhl-test", "version": "1", "environment": "client",
+  "entrypoints": { "fabric-client-gametest": ["blockhltest.ShotTest"] } }

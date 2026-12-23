@@ -17,3 +17,13 @@ tasks.withType(JavaCompile).configureEach {
     options.release = 25
     options.encoding = 'UTF-8'
 }
+
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'blockhl-test'
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = true
+    }
+}

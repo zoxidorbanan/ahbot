@@ -11,12 +11,7 @@ jobs:
         with: { distribution: temurin, java-version: '25' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '9.6.0' }
-      - run: gradle build --no-daemon
-      - uses: actions/upload-artifact@v4
-        with: { name: blockhighlight-jar, path: build/libs/*.jar }
-      - name: release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          rm -f build/libs/*-sources.jar
-          gh release create "highlight-blocks-${{ github.run_number }}" build/libs/*.jar --title "Block Highlight ${{ github.run_number }}" --notes "Minecraft 26.3, Fabric"
+      - run: xvfb-run -a gradle runClientGameTest --no-daemon
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: shots, path: "build/run/clientGameTest/screenshots/*.png" }
